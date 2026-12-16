@@ -1,0 +1,24 @@
+{
+  "name": "heartwood",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A creepy side-scrolling roguelite. The forest keeps count.",
+  "scripts": {
+    "watch": "esbuild src/main.ts --bundle --target=es2021 --sourcemap --outfile=dist/heartwood.js --watch",
+    "check": "tsc --incremental --tsBuildInfoFile node_modules/.cache/heartwood.tsbuildinfo",
+    "build": "npm run check && esbuild src/main.ts --bundle --target=es2021 --sourcemap --outfile=dist/heartwood.js",
+    "release": "node scripts/release.mjs",
+    "deploy": "npm run check && node scripts/release.mjs && node scripts/deploy.mjs",
+    "format": "prettier --write src",
+    "deploy:page": "npm run check && node scripts/release.mjs && node scripts/deploy.mjs --page-only"
+  },
+  "prettier": {
+    "printWidth": 110,
+    "singleQuote": true
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  }
+}

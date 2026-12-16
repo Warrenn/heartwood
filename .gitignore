@@ -1,0 +1,4 @@
+node_modules/
+# Build output: rebuilt by "npm run build" and "npm run release"
+dist/
+release/
