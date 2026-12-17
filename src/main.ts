@@ -1,4 +1,5 @@
 /** HEARTWOOD. Sets everything up and runs the main loop. */
+import { startConductor } from './conductor';
 import { installControls } from './controls';
 import { clamp } from './core/math';
 import { render } from './render/render';
@@ -27,5 +28,6 @@ function frame(now: number): void {
 }
 
 installControls();
+startConductor();
 generateWorld(); // the forest behind the title screen
 requestAnimationFrame(frame);

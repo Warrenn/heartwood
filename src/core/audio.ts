@@ -1,10 +1,13 @@
 import { rand } from './math';
+import { Music } from './music';
+import type { Theme } from '../data/music';
 
 /** The running audio graph. Browsers only allow it to start after a click or key press. */
 interface AudioRig {
   readonly context: AudioContext;
   readonly output: GainNode;
   readonly noise: AudioBuffer;
+  readonly music: Music;
 }
 
 /** Every sound is synthesized: there are no audio files. All methods are silent no-ops until `start()`. */
@@ -26,7 +29,7 @@ class Sound {
     const noise = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
     const samples = noise.getChannelData(0);
     for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
-    this.rig = { context, output, noise };
+    this.rig = { context, output, noise, music: new Music(context, output, noise) };
     this.startDrone(this.rig);
     this.startWind(this.rig);
   }
@@ -35,6 +38,17 @@ class Sound {
   get silence(): 'muted' | 'waiting' | null {
     if (this.muted) return 'muted';
     return this.rig?.context.state === 'running' ? null : 'waiting';
+  }
+
+  /**
+   * Say what music should be playing, and keep it supplied with notes. Call a few times a second; it costs nothing
+   * when nothing has changed. With no theme (paused), no new notes are handed over and the music stops by itself.
+   */
+  score(theme: Theme | null, options: { fighting: boolean; quiet: boolean }): void {
+    if (!this.rig || !theme) return;
+    const { context, music } = this.rig;
+    music.play(theme, options);
+    music.scheduleUntil(context.currentTime + 0.4);
   }
 
   toggleMute(): void {
